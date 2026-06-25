@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brewlea OS</title>
+    <style>
+        body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; background-color: #020617; color: #f8fafc; overflow-x: hidden; transition: background-image 0.5s ease; }
+        #main-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; box-sizing: border-box; background: rgba(2, 6, 23, 0.6); backdrop-filter: blur(5px); position: relative; }
+        
+        .header-bar { position: absolute; top: 20px; right: 20px; display: flex; gap: 15px; }
+        .pill-btn { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); color: #94a3b8; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .pill-btn:hover { color: #f8fafc; border-color: #d4af37; }
+
+        #global-telemetry { position: absolute; top: 25px; left: 25px; color: #22c55e; font-size: 13px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.8); background: rgba(15,23,42,0.8); padding: 8px 15px; border-radius: 20px; border: 1px solid rgba(34, 197, 94, 0.3); display: flex; align-items: center; gap: 10px; }
+        
+        #top-sites-container { display: flex; gap: 15px; margin-bottom: 30px; justify-content: center; flex-wrap: wrap; max-width: 800px; margin-top: 40px; }
+        .top-site-card { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.1); padding: 10px 20px; border-radius: 12px; color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: bold; transition: 0.2s; display:flex; align-items:center; gap: 8px;}
+        .top-site-card:hover { border-color: #d4af37; color: #f8fafc; transform: translateY(-2px); }
+
+        .search-wrapper { width: 100%; max-width: 600px; margin-bottom: 20px; }
+        #brewlea-omnibox { width: 100%; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.2); padding: 20px 25px; border-radius: 30px; color: white; font-size: 16px; box-sizing: border-box; outline: none; }
+        #brewlea-omnibox:focus { border-color: #d4af37; }
+        
+        .zen-toggle-container { display: flex; align-items: center; gap: 15px; background: rgba(15, 23, 42, 0.8); padding: 12px 25px; border-radius: 30px; border: 1px solid rgba(212,175,55,0.3); margin-bottom: 30px; }
+        .zen-toggle-container span { font-size: 14px; font-weight: bold; color: #d4af37; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #22c55e; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        #daily-quote-container { text-align: center; max-width: 500px; margin-bottom: 30px; }
+
+        .library-panel { width: 100%; max-width: 600px; background: rgba(15, 23, 42, 0.8); padding: 20px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); margin-top: 10px; }
+        .library-panel h4 { color: #d4af37; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-top: 0; margin-bottom: 15px; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; display: flex; justify-content: space-between; align-items: center; }
+        
+        #otr-list-container { max-height: 250px; overflow-y: auto; padding-right: 5px; }
+        #otr-list-container::-webkit-scrollbar { width: 6px; }
+        #otr-list-container::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        
+        .otr-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.05); padding: 12px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .otr-info { max-width: 70%; }
+        .otr-title { font-weight: bold; color: #e2e8f0; font-size: 13px; margin-bottom:4px;}
+        .otr-title a { color: #60a5fa; text-decoration: none; }
+        .otr-title a:hover { text-decoration: underline; }
+        .otr-snippet { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .otr-actions { display: flex; gap: 8px; }
+        .action-btn { background: #1e293b; color: #d4af37; border: 1px solid rgba(212,175,55,0.3); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+        .action-btn:hover { background: #d4af37; color: #020617; }
+
+        #macromind-response { display: none; width: 100%; max-width: 600px; background: rgba(15, 23, 42, 0.95); border: 1px solid #d4af37; border-radius: 16px; padding: 30px; margin-top: 20px; box-sizing: border-box; }
+        #macromind-text { font-size: 16px; line-height: 1.6; }
+
+        #reel-view { display: none; min-height: 100vh; background: #000; position: absolute; top: 0; left: 0; width: 100%; z-index: 999; flex-direction: column; }
+        .cinema-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid rgba(212,175,55,0.2); z-index: 1000; position: relative;}
+        .cinema-url { font-size: 13px; color: #94a3b8; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cinema-url a { color: #60a5fa; text-decoration: none; }
+        .cinema-actions { display: flex; gap: 15px; align-items: center; }
+        .btn-cinema { background: #1e293b; color: #d4af37; border: 1px solid #d4af37; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 13px; }
+        .btn-cinema:hover { background: #d4af37; color: #020617; }
+        
+        .rsvp-controls { display: none; align-items: center; gap: 10px; background: #0f172a; padding: 5px 15px; border-radius: 20px; border: 1px solid #334155; }
+        .cinema-content { flex: 1; padding: 40px; box-sizing: border-box; overflow: hidden; display: flex; justify-content: center; position: relative; }
+        .reader-grid { display: none; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1200px; width: 100%; overflow-y: auto;}
+        .pane-title { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px solid #334155; padding-bottom: 5px; }
+        .text-content { font-size: 20px; line-height: 1.6; color: #f8fafc; }
+        #rsvp-container { display: none; justify-content: center; align-items: center; height: 60vh; width: 100%; }
+        #rsvp-word-display { font-size: 80px; font-weight: 800; color: #f8fafc; text-align: center; letter-spacing: 2px; }
+        #cinema-scroll-container { display: none; width: 100%; height: 80vh; perspective: 400px; overflow: hidden; justify-content: center; position: relative; }
+        .cinema-perspective-plane { width: 70%; max-width: 1000px; height: 100%; transform-origin: 50% 100%; transform: rotateX(25deg); position: relative; overflow: visible; }
+        #cinema-scroll-text { position: absolute; top: 100%; left: 0; right: 0; color: #d4af37; font-size: 36px; font-weight: 800; line-height: 1.6; text-align: justify; letter-spacing: 1px; }
+        @keyframes cinematic-crawl { 0% { top: 100%; transform: translateY(0); } 100% { top: -100%; transform: translateY(-100%); } }
+
+        #settings-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-content { background: #0f172a; border: 1px solid rgba(255,255,255,0.1); padding: 40px; border-radius: 16px; width: 90%; max-width: 450px; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .setting-row label { font-size: 13px; color: #cbd5e1; }
+        select { background: #1e293b; color: white; border: 1px solid rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 6px; font-size: 13px; outline: none; width: 50%; }
+        
+        .premium-box { background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px; border-radius: 8px; margin-top: 20px; }
+        .premium-box h4 { color: #d4af37; margin-top: 0; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; display: flex; justify-content: space-between;}
+        .badge-pro { background: #22c55e; color: #020617; padding: 2px 6px; border-radius: 4px; font-size: 10px; display: none; }
+        .btn-upgrade { background: #d4af37; color: #020617; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 11px; }
+        .btn-download-voice { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; width: 100%; margin-top: 10px;}
+        .btn-download-voice.active { background: #d4af37; color: #020617; border-color: #d4af37; }
+        
+        .progress-bar-container { display: none; width: 100%; height: 6px; background: #334155; border-radius: 3px; margin-top: 15px; overflow: hidden; }
+        .progress-bar-fill { width: 0%; height: 100%; background: #22c55e; transition: width 0.3s linear; }
+
+        .btn-close { background: #334155; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; margin-top: 15px;}
+        .powered-by { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #64748b; font-weight: 500; letter-spacing: 0.5px; z-index: 100; }
+        .powered-by a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        .powered-by a:hover { color: #d4af37; text-decoration: underline; }
+        
+        #toast-notification { position: fixed; bottom: 20px; right: 20px; background: #d4af37; color: #020617; padding: 12px 20px; border-radius: 8px; font-weight: bold; font-size: 13px; display: none; z-index: 3000; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+    <audio id="zen-audio" loop></audio>
+    <div id="toast-notification">Notification</div>
+
+    <div id="main-container">
+        <div id="global-telemetry">
+            <span>🛡️ Saved Today: <span id="tel-today" style="color:white;">0.0 MB</span></span>
+            <span style="color:#475569;">|</span>
+            <span>All Time: <span id="tel-total" style="color:white;">0.0 MB</span></span>
+        </div>
+
+        <div class="header-bar"><button class="pill-btn" id="btn-settings">⚙️ System Config</button></div>
+        <div id="top-sites-container"></div>
+        <div id="daily-quote-container"></div>
+        
+        <div class="zen-toggle-container">
+            <span>🛡️ Save my Data Mode</span>
+            <label class="switch"><input type="checkbox" id="toggle-zen-main"><span class="slider"></span></label>
+        </div>
+
+        <div class="search-wrapper">
+            <input type="text" id="brewlea-omnibox" placeholder="Search, enter a url or Ask MacroMind anything on your mind...." autocomplete="off">
+        </div>
+        
+        <div id="macromind-response">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <span style="color:#d4af37; font-weight:bold; font-size:12px; text-transform:uppercase;">Cloud Brain Response</span>
+                <button class="pill-btn" id="btn-save-macromind" style="font-size:11px; padding:4px 10px; display:none;">📥 Save to OTR</button>
+            </div>
+            <div id="macromind-text"></div>
+        </div>
+
+        <div class="library-panel">
+            <h4>▶️ Local OTR Library <span>(Available Offline)</span></h4>
+            <div id="otr-list-container"></div>
+        </div>
+        
+        <div class="powered-by">
+            <a href="https://www.brewlea.com" target="_blank">Brewlea</a> by <a href="https://www.macromindpbc.com" target="_blank">Macromind<span style="font-variant: small-caps; font-size: 9px; vertical-align: top;">TM</span> Public Benefit Corporation</a>
+        </div>
+    </div>
+
+    <div id="reel-view">
+        <div class="cinema-header">
+            <div class="cinema-url" id="cinema-source-url">Source: N/A</div>
+            <div class="rsvp-controls" id="rsvp-controls">
+                <span style="font-size: 16px;">⏱️</span>
+                <input type="range" id="rsvp-speed-slider" min="100" max="600" step="50" value="250">
+                <span style="font-size: 12px; color: #cbd5e1; font-weight: bold; min-width: 60px;" id="rsvp-wpm-display">250 WPM</span>
+            </div>
+            <div class="cinema-actions">
+                <button class="btn-cinema" id="btn-save-cinema">📥 Save to OTR</button>
+                <button class="btn-cinema" id="btn-back-dashboard">🏠 Dashboard</button>
+            </div>
+        </div>
+        <div class="cinema-content">
+            <div class="reader-grid dual-pane" id="translate-container"></div>
+            <div id="rsvp-container"><div id="rsvp-word-display">Ready...</div></div>
+            <div id="cinema-scroll-container"><div class="cinema-perspective-plane"><div id="cinema-scroll-text"></div></div></div>
+        </div>
+    </div>
+
+    <div id="settings-modal">
+        <div class="modal-content">
+            <h3 style="color:#d4af37; margin-top:0; margin-bottom:20px;">System Preferences</h3>
+            <div class="setting-row">
+                <label>Background Music</label>
+                <label class="switch"><input type="checkbox" id="toggle-music"><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+                <label>Silent Reading (Mute Voice)</label>
+                <label class="switch"><input type="checkbox" id="toggle-silent"><span class="slider"></span></label>
+            </div>
+            
+            <div class="setting-row">
+                <label>Target Translation Language</label>
+                <select id="select-translate-lang">
+                    <option value="Spanish">Spanish</option>
+                    <option value="French">French</option>
+                    <option value="German">German</option>
+                    <option value="Japanese">Japanese</option>
+                    <option value="English">English</option>
+                </select>
+            </div>
+            
+            <div class="premium-box">
+                <h4>⭐ Premium Audio <span class="badge-pro" id="badge-pro">PRO ACTIVE</span><button class="btn-upgrade" id="btn-upgrade-hub">Claim 30 Days Free</button></h4>
+                
+                <div class="setting-row" style="border:none; padding:0; margin-bottom:5px;">
+                    <label>Offline Voice Matrix</label>
+                    <select id="premium-voice-select">
+                        <option value="brittania">Brittania (UK English)</option>
+                        <option value="central_europe">Central Europe (DE/FR)</option>
+                        <option value="iberian">Iberian (ES/PT)</option>
+                        <option value="east_asia">East Asia (JP)</option>
+                    </select>
+                </div>
+                
+                <button class="btn-download-voice" id="btn-dl-voice">Download Matrix (60MB)</button>
+                <div class="progress-bar-container" id="dl-progress-container"><div class="progress-bar-fill" id="dl-progress-fill"></div></div>
+            </div>
+
+            <button class="btn-close" id="btn-close-settings">Close</button>
+        </div>
+    </div>
+
+    <script src="home.js"></script>
+</body>
+</html>

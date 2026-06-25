@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Brewlea OS</title>
+    <style>
+        body { margin: 0; padding: 0; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #020617; overflow: hidden; position: relative;}
+        .setup-box { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px; border-radius: 16px; text-align: center; max-width: 550px; width: 90%; backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); overflow-y: auto; max-height: 85vh; }
+        .setup-box::-webkit-scrollbar { width: 6px; }
+        .setup-box::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        
+        .logo-container { display: flex; justify-content: center; align-items: center; margin-bottom: 20px; }
+        .macro-logo { width: 90px; height: 90px; animation: spin-slow 20s linear infinite; }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+
+        h1 { color: #d4af37; margin-top: 0; font-size: 32px; font-weight: 800; margin-bottom: 5px; }
+        p { color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 25px; margin-top: 0; }
+        
+        .feature-spotlight { background: rgba(212, 175, 55, 0.1); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 8px; padding: 15px; margin-bottom: 25px; text-align: left; }
+        .feature-spotlight h3 { color: #d4af37; margin: 0 0 5px 0; font-size: 16px; }
+        .feature-spotlight p { color: #f8fafc; font-size: 13px; margin: 0 0 10px 0; line-height: 1.4; }
+        
+        .lang-group { text-align: left; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px; }
+        label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        select { width: 100%; background: #1e293b; color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 12px; font-size: 14px; outline: none; cursor: pointer; }
+        select:focus { border-color: #d4af37; }
+        
+        .btn-launch { background: #334155; color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 15px; }
+        .btn-launch:hover { background: #475569; transform: translateY(-2px); }
+        
+        /* Premium Upgrade CTA */
+        .premium-cta { background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05)); border: 1px solid #d4af37; padding: 15px; border-radius: 8px; margin-top: 15px; cursor: pointer; transition: 0.2s; }
+        .premium-cta:hover { background: rgba(212, 175, 55, 0.3); transform: scale(1.02); }
+        .premium-cta h4 { color: #d4af37; margin: 0 0 5px 0; font-size: 15px; }
+        .premium-cta p { color: #f8fafc; font-size: 12px; margin: 0; }
+
+        .disclaimer { font-size: 11px; color: #64748b; margin-top: 15px; }
+        
+        #loading-state { display: none; margin-top: 20px; }
+        .spinner { border: 4px solid rgba(212, 175, 55, 0.3); border-top-color: #d4af37; border-radius: 50%; width: 40px; height: 40px; animation: spin-slow 1s linear infinite; margin: 0 auto 15px auto; }
+        
+        .legal-footer { position: fixed; bottom: 15px; left: 0; width: 100%; text-align: center; font-size: 11px; color: #64748b; font-weight: 500; letter-spacing: 0.5px; z-index: 100; }
+        .legal-footer a { color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+        .legal-footer a:hover { color: #d4af37; text-decoration: underline; }
+
+        /* Hidden Audio Element for Vibe Check */
+        #onboard-audio { display: none; }
+    </style>
+</head>
+<body>
+    
+    <audio id="onboard-audio" src="audio/vibe1.mp3" loop></audio>
+
+    <div class="setup-box">
+        <div class="logo-container">
+            <svg class="macro-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#d4af37" stroke-width="4">
+                <circle cx="50" cy="50" r="42" />
+                <path d="M 50 8 L 42 20 L 58 20 Z" fill="#d4af37" stroke="none" />
+                <path d="M 50 92 L 42 80 L 58 80 Z" fill="#d4af37" stroke="none" />
+                <path d="M 8 50 L 20 42 L 20 58 Z" fill="#d4af37" stroke="none" />
+                <path d="M 92 50 L 80 42 L 80 58 Z" fill="#d4af37" stroke="none" />
+                <path d="M 30 46 L 30 24 L 50 40 L 70 24 L 70 46" />
+                <path d="M 30 54 L 30 76 L 50 60 L 70 76 L 70 54" />
+            </svg>
+        </div>
+
+        <h1>Brewlea OS</h1>
+        <p>The web is loud. We make it quiet.<br>Initialize your personal Edge AI and reading environment.</p>
+        
+        <div id="selection-state">
+            
+            <div class="lang-group">
+                <div>
+                    <label>Target Translation Language</label>
+                    <select id="target-translate-lang">
+                        <option value="Spanish">Spanish</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Japanese">Japanese</option>
+                        <option value="English">English</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Primary Offline Voice Preference</label>
+                    <select id="primary-voice">
+                        <option value="brittania">Brittania (UK English - Default)</option>
+                        <option value="iberian">Iberian (Spanish/Portuguese) - Premium</option>
+                        <option value="central_europe">Central Europe (German/French) - Premium</option>
+                        <option value="east_asia">East Asia (Japanese) - Premium</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="premium-cta" id="btn-upgrade-premium">
+                <h4 id="premium-title">⭐ Unlock Premium Voices (30 Days Free)</h4>
+                <p id="premium-desc">Download high-fidelity local neural matrices for zero-latency offline reading.</p>
+            </div>
+            
+            <button class="btn-launch" id="btn-start">Boot OS (Free Tier)</button>
+            <div class="disclaimer">Your local semantic profile is built securely on your device.</div>
+        </div>
+
+        <div id="loading-state">
+            <div class="spinner"></div>
+            <div id="loading-text" style="color: #d4af37; font-weight: bold;">Calibrating Edge Compute...</div>
+        </div>
+    </div>
+
+    <div class="legal-footer">
+        <a href="https://www.brewlea.com" target="_blank">Brewlea</a> by <a href="https://www.macromindpbc.com" target="_blank">Macromind<span style="font-variant: small-caps; font-size: 9px; vertical-align: top;">TM</span> Public Benefit Corporation</a>
+    </div>
+
+    <script src="onboarding.js"></script>
+</body>
+</html>
